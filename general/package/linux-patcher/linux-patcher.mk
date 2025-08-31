@@ -31,4 +31,17 @@ define LINUX_PATCHER_LINUX_CONFIG_FIXUPS
 	$(LINUX_PATCHER_CONFIG_SIGMASTAR_DTB)
 endef
 
+define DISABLE_SIGNED_REGDB_IN_KCONFIG
+	@echo "[force-nosign] Mangling net/wireless/Kconfig"
+	# $(SED) already has -i -e; don't add extra -i/-e
+	$(SED) '/^config CFG80211_REQUIRE_SIGNED_REGDB$$/,/^config /{ \
+		s/^[[:space:]]*depends on .*/\tdepends on n/; \
+		s/^[[:space:]]*default[[:space:]]*y/\tdefault n/; \
+	}' $(LINUX_DIR)/net/wireless/Kconfig
+	@echo "[force-nosign] Resulting Kconfig stanza:"
+	@sed -n '/^config CFG80211_REQUIRE_SIGNED_REGDB$$/,/^config /p' \
+		$(LINUX_DIR)/net/wireless/Kconfig
+endef
+LINUX_POST_PATCH_HOOKS += DISABLE_SIGNED_REGDB_IN_KCONFIG
+
 $(eval $(generic-package))
